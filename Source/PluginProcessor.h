@@ -35,28 +35,25 @@ public:
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
-    // Ad-lib trigger function
     void triggerAdlib();
     bool isAdlibActive() const { return adlibActive.load(); }
 
-    // Parameter tree
-    juce::AudioProcessorValueTreeState parameters;
+    juce::AudioParameterFloat* autoTuneAmt = nullptr;
+    juce::AudioParameterFloat* reverbMix = nullptr;
+    juce::AudioParameterFloat* formant = nullptr;
+    juce::AudioParameterFloat* glideTime = nullptr;
 
 private:
-    // Parameter IDs
-    static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-
-    // DSP processors
     juce::dsp::Reverb reverb;
     juce::dsp::Reverb::Parameters reverbParams;
 
-    // Pitch correction (simplified auto-tune simulation)
-    float pitchCorrectionAmount = 0.5f;
-
-    // Ad-lib state
     std::atomic<bool> adlibActive { false };
     int adlibSamplesRemaining = 0;
-    static constexpr int adlibDurationSamples = 22050; // ~0.5 seconds at 44.1kHz
+    static constexpr int adlibDurationSamples = 22050;
+
+    double currentSampleRate = 44100.0;
+    float smoothedFormant = 0.0f;
+    float smoothedAutoTune = 0.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };

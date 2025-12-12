@@ -3,48 +3,43 @@
 PluginEditor::PluginEditor(PluginProcessor& p)
     : AudioProcessorEditor(&p), processorRef(p)
 {
-    setSize(480, 640);
-    setLookAndFeel(&darkLookAndFeel);
+    setSize(520, 720);
+    setLookAndFeel(&postLookAndFeel);
 
-    // Title label
     addAndMakeVisible(titleLabel);
-    titleLabel.setText("POST MALONE", juce::dontSendNotification);
-    titleLabel.setFont(juce::Font(juce::FontOptions().withHeight(48.0f).withStyle("Bold")));
-    titleLabel.setColour(juce::Label::textColourId, juce::Colour(0xff00ff00));
+    titleLabel.setFont(juce::Font(52.0f, juce::Font::bold));
+    titleLabel.setColour(juce::Label::textColourId, juce::Colour(0xff00ff88));
     titleLabel.setJustificationType(juce::Justification::centred);
 
-    // AD-LIB button
     addAndMakeVisible(adlibButton);
-    adlibButton.setButtonText("AD-LIB");
     adlibButton.setColour(juce::TextButton::buttonColourId, juce::Colours::transparentBlack);
-    adlibButton.setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff00ff00).withAlpha(0.8f));
+    adlibButton.setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xff00ff00));
+    adlibButton.setColour(juce::TextButton::textColourOffId, juce::Colour(0xff00ff88));
+    adlibButton.setColour(juce::TextButton::textColourOnId, juce::Colours::black);
     adlibButton.onClick = [this] { processorRef.triggerAdlib(); };
 
-    // Auto-Tune slider
-    addAndMakeVisible(autoTuneSlider);
-    autoTuneSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    autoTuneSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-    autoTuneAttachment = std::make_unique<SliderAttachment>(processorRef.parameters, "AUTOTUNE", autoTuneSlider);
+    auto addKnob = [&](juce::Slider& s, juce::Label& l, const juce::String& text)
+    {
+        addAndMakeVisible(s);
+        addAndMakeVisible(l);
+        s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+        s.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
+        l.setText(text, juce::dontSendNotification);
+        l.setJustificationType(juce::Justification::centred);
+        l.setColour(juce::Label::textColourId, juce::Colour(0xff00ff88));
+        l.setFont(juce::Font(16.0f, juce::Font::bold));
+    };
 
-    addAndMakeVisible(autoTuneLabel);
-    autoTuneLabel.setText("AUTO-TUNE", juce::dontSendNotification);
-    autoTuneLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f).withStyle("Bold")));
-    autoTuneLabel.setColour(juce::Label::textColourId, juce::Colour(0xff00ff00));
-    autoTuneLabel.setJustificationType(juce::Justification::centred);
+    addKnob(autoTuneKnob, autoTuneLabel, "AUTO-TUNE");
+    addKnob(reverbKnob, reverbLabel, "REVERB");
+    addKnob(formantKnob, formantLabel, "FORMANT");
+    addKnob(glideKnob, glideLabel, "GLIDE ms");
 
-    // Reverb slider
-    addAndMakeVisible(reverbSlider);
-    reverbSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    reverbSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-    reverbAttachment = std::make_unique<SliderAttachment>(processorRef.parameters, "REVERB", reverbSlider);
+    autoTuneAttach = std::make_unique<juce::SliderParameterAttachment>(*p.autoTuneAmt, autoTuneKnob, nullptr);
+    reverbAttach = std::make_unique<juce::SliderParameterAttachment>(*p.reverbMix, reverbKnob, nullptr);
+    formantAttach = std::make_unique<juce::SliderParameterAttachment>(*p.formant, formantKnob, nullptr);
+    glideAttach = std::make_unique<juce::SliderParameterAttachment>(*p.glideTime, glideKnob, nullptr);
 
-    addAndMakeVisible(reverbLabel);
-    reverbLabel.setText("REVERB", juce::dontSendNotification);
-    reverbLabel.setFont(juce::Font(juce::FontOptions().withHeight(14.0f).withStyle("Bold")));
-    reverbLabel.setColour(juce::Label::textColourId, juce::Colour(0xff00ff00));
-    reverbLabel.setJustificationType(juce::Justification::centred);
-
-    // Start timer for button animation
     startTimerHz(30);
 }
 
@@ -55,51 +50,55 @@ PluginEditor::~PluginEditor()
 
 void PluginEditor::timerCallback()
 {
-    // Update button state based on ad-lib activity
     adlibButton.setToggleState(processorRef.isAdlibActive(), juce::dontSendNotification);
     repaint();
 }
 
 void PluginEditor::paint(juce::Graphics& g)
 {
-    // Fill background with dark color
     g.fillAll(juce::Colour(0xff0a0a0a));
-
-    // Add subtle gradient overlay
-    juce::ColourGradient gradient(juce::Colour(0xff1a1a1a), 0.0f, 0.0f,
-                                   juce::Colour(0xff0a0a0a), 0.0f, (float)getHeight(), false);
-    g.setGradientFill(gradient);
+    g.setGradientFill(juce::ColourGradient(juce::Colour(0xff001100), 0, 0,
+                                            juce::Colour(0xff000000), (float)getWidth(), (float)getHeight(), false));
     g.fillRect(getLocalBounds());
 
-    // Draw subtle border glow
-    g.setColour(juce::Colour(0xff00ff00).withAlpha(0.1f));
+    g.setColour(juce::Colour(0xff00ff88).withAlpha(0.1f));
     g.drawRect(getLocalBounds().toFloat(), 2.0f);
 }
 
 void PluginEditor::resized()
 {
-    auto r = getLocalBounds().reduced(20);
+    auto area = getLocalBounds().reduced(30);
 
-    // Title at top
-    titleLabel.setBounds(r.removeFromTop(80));
+    titleLabel.setBounds(area.removeFromTop(80));
+    area.removeFromTop(10);
 
-    r.removeFromTop(20); // spacing
+    adlibButton.setBounds(area.removeFromTop(100).reduced(60, 0));
+    area.removeFromTop(30);
 
-    // AD-LIB button
-    adlibButton.setBounds(r.removeFromTop(100).reduced(80, 0));
+    auto knobArea = area;
+    int knobSize = 100;
+    int labelHeight = 25;
+    int itemHeight = knobSize + labelHeight + 10;
 
-    r.removeFromTop(40); // spacing
+    auto row1 = knobArea.removeFromTop(itemHeight);
+    auto leftKnob = row1.removeFromLeft(row1.getWidth() / 2);
+    auto rightKnob = row1;
 
-    // Knobs area
-    auto knobArea = r.removeFromTop(180);
-    auto knobWidth = knobArea.getWidth() / 2;
+    autoTuneKnob.setBounds(leftKnob.removeFromTop(knobSize).reduced(20, 0));
+    autoTuneLabel.setBounds(leftKnob.removeFromTop(labelHeight));
 
-    // Auto-Tune knob and label
-    auto autoTuneArea = knobArea.removeFromLeft(knobWidth);
-    autoTuneSlider.setBounds(autoTuneArea.removeFromTop(140).reduced(20));
-    autoTuneLabel.setBounds(autoTuneArea);
+    reverbKnob.setBounds(rightKnob.removeFromTop(knobSize).reduced(20, 0));
+    reverbLabel.setBounds(rightKnob.removeFromTop(labelHeight));
 
-    // Reverb knob and label
-    reverbSlider.setBounds(knobArea.removeFromTop(140).reduced(20));
-    reverbLabel.setBounds(knobArea);
+    knobArea.removeFromTop(20);
+
+    auto row2 = knobArea.removeFromTop(itemHeight);
+    leftKnob = row2.removeFromLeft(row2.getWidth() / 2);
+    rightKnob = row2;
+
+    formantKnob.setBounds(leftKnob.removeFromTop(knobSize).reduced(20, 0));
+    formantLabel.setBounds(leftKnob.removeFromTop(labelHeight));
+
+    glideKnob.setBounds(rightKnob.removeFromTop(knobSize).reduced(20, 0));
+    glideLabel.setBounds(rightKnob.removeFromTop(labelHeight));
 }

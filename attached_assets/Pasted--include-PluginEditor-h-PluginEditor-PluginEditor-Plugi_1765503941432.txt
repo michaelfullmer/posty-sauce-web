@@ -1,0 +1,82 @@
+#include "PluginEditor.h"
+
+PluginEditor::PluginEditor (PluginProcessor& p)
+    : AudioProcessorEditor (&p), processorRef (p)
+{
+    setSize (520, 720);
+    setLookAndFeel (&postLookAndFeel);
+
+    // Title - massive neon green
+    addAndMakeVisible (titleLabel);
+    titleLabel.setFont (Font ("Arial Black", 52.0f, Font::bold));
+    titleLabel.setColour (Label::textColourId, Colour (0xff00ff88));
+    titleLabel.setJustificationType (Justification::centred);
+
+    // AD-LIB BUTTON - the star of the show
+    addAndMakeVisible (adlibButton);
+    adlibButton.setColour (TextButton::buttonColourId, Colours::transparentBlack);
+    adlibButton.setColour (TextButton::buttonOnColourId, Colour (0xff00ff00));
+    adlibButton.setColour (TextButton::textColourOffId, Colour (0xff00ff88));
+    adlibButton.setColour (TextButton::textColourOnId, Colours::black);
+    adlibButton.setFont (Font ("Impact", 42.0f, Font::bold));
+    adlibButton.onClick = [this] { processorRef.triggerAdlib(); };
+
+    // Knobs + Labels
+    auto addKnob = [&](Slider& s, Label& l, const String& text)
+    {
+        addAndMakeVisible (s);
+        addAndMakeVisible (l);
+        s.setSliderStyle (Slider::RotaryHorizontalVerticalDrag);
+        s.setTextBoxStyle (Slider::NoTextBox, false, 0, 0);
+        l.setText (text, dontSendNotification);
+        l.setJustificationType (Justification::centred);
+        l.setColour (Label::textColourId, Colour (0xff00ff88));
+        l.setFont (Font ("Courier New", 18.0f, Font::bold));
+    };
+
+    addKnob (autoTuneKnob, autoTuneLabel, "AUTO-TUNE");
+    addKnob (reverbKnob,   reverbLabel,   "REVERB");
+    addKnob (formantKnob,  formantLabel,  "FORMANT");
+    addKnob (glideKnob,    glideLabel,    "GLIDE ms");
+
+    // Parameter attachments
+    autoTuneAttach = std::make_unique<SliderParameterAttachment>(*p.autoTuneAmt, autoTuneKnob);
+    reverbAttach   = std::make_unique<SliderParameterAttachment>(*p.reverbMix,   reverbKnob);
+    formantAttach  = std::make_unique<SliderParameterAttachment>(*p.formant,    formantKnob);
+    glideAttach    = std::make_unique<SliderParameterAttachment>(*p.glideTime,  glideKnob);
+}
+
+PluginEditor::~PluginEditor()
+{
+    setLookAndFeel (nullptr);
+}
+
+void PluginEditor::paint (Graphics& g)
+{
+    g.fillAll (Colour (0xff0a0a0a)); // pure black
+    g.setGradientFill (ColourGradient (Colour (0xff001100), 0, 0,
+                                       Colour (0xff000000), getWidth(), getHeight(), false));
+    g.fillAll();
+}
+
+void PluginEditor::resized()
+{
+    auto area = getLocalBounds().reduced (30);
+
+    titleLabel.setBounds (area.removeFromTop (100));
+    adlibButton.setBounds (area.removeFromTop (160).reduced (40));
+
+    auto knobRow = area.removeFromTop (400);
+    FlexBox fb;
+    fb.flexDirection = FlexBox::Direction::column;
+    fb.items.add (FlexItem (autoTuneKnob).withFlex (1));
+    fb.items.add (FlexItem (autoTuneLabel).withHeight (30));
+    fb.items.add (FlexItem (reverbKnob).withFlex (1));
+    fb.items.add (FlexItem (reverbLabel).withHeight (30));
+    fb.items.add (FlexItem (formantKnob).withFlex (1));
+    fb.items.add (FlexItem (formantLabel).withHeight (30));
+    fb.items.add (FlexItem (glideKnob).withFlex (1));
+    fb.items.add (FlexItem (glideLabel).withHeight (30));
+
+    fb.performLayout (knobRow.reduced (20));
+}
