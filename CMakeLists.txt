@@ -20,7 +20,7 @@ juce_add_plugin(PostMaloneVocalChain
     PLUGIN_MANUFACTURER_CODE Psty
     PLUGIN_CODE Pmvc
     FORMATS Standalone VST3
-    PRODUCT_NAME "Post Malone Vocal Chain"
+    PRODUCT_NAME "Posty Sauce"
 )
 
 # Generate JUCE header

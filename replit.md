@@ -1,4 +1,4 @@
-# Post Malone Vocal Chain Plugin
+# Posty Sauce Plugin
 
 ## Overview
 A JUCE audio plugin featuring a Post Malone-inspired vocal chain with:

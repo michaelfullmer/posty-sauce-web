@@ -128,7 +128,7 @@ private:
     juce::Slider formantKnob;
     juce::Slider glideKnob;
 
-    juce::Label titleLabel     { {}, "POST MALONE" };
+    juce::Label titleLabel     { {}, "POSTY SAUCE" };
     juce::Label autoTuneLabel  { {}, "AUTO-TUNE" };
     juce::Label reverbLabel    { {}, "REVERB" };
     juce::Label formantLabel   { {}, "FORMANT" };

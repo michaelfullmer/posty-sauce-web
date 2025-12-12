@@ -18,15 +18,15 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Post Malone Vocal Chain"
+args = "Posty Sauce"
 
 [[workflows.workflow]]
-name = "Post Malone Vocal Chain"
+name = "Posty Sauce"
 author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "vnc"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "./run_plugin.sh"
+
+[workflows.workflow.metadata]
+outputType = "vnc"
