@@ -1,0 +1,22 @@
+HTML<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Posty Sauce - Web</title>
+  <style>
+    body { margin:0; background:#000; overflow:hidden; }
+    #plugin { width:100vw; height:100vh; }
+  </style>
+</head>
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/@webaudio/plugin@latest"></script>
+  <audio-plugin src="./Builds/WebAssembly/release/PostySauce.wasm"></audio-plugin>
+
+  <script>
+    // Auto-load the plugin full-screen
+    document.querySelector('audio-plugin').addEventListener('ready', () => {
+      console.log("POSTY SAUCE WEB LOADED - IT'S LIT");
+    });
+  </script>
+</body>
+</html>
