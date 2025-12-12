@@ -3,7 +3,7 @@
 PluginEditor::PluginEditor(PluginProcessor& p)
     : AudioProcessorEditor(&p), processorRef(p)
 {
-    setSize(520, 800);
+    setSize(520, 860);
     setLookAndFeel(&postLookAndFeel);
 
     addAndMakeVisible(titleLabel);
@@ -24,6 +24,13 @@ PluginEditor::PluginEditor(PluginProcessor& p)
     rockstarButton.setColour(juce::TextButton::textColourOffId, juce::Colour(0xffff5555));
     rockstarButton.setColour(juce::TextButton::textColourOnId, juce::Colours::white);
     rockstarButton.onClick = [this] { processorRef.activateRockstarMode(); };
+
+    addAndMakeVisible(travisButton);
+    travisButton.setColour(juce::TextButton::buttonColourId, juce::Colours::transparentBlack);
+    travisButton.setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xffff00ff));
+    travisButton.setColour(juce::TextButton::textColourOffId, juce::Colour(0xffaa00ff));
+    travisButton.setColour(juce::TextButton::textColourOnId, juce::Colours::black);
+    travisButton.onClick = [this] { processorRef.activateTravisMode(); };
 
     auto addKnob = [&](juce::Slider& s, juce::Label& l, const juce::String& text)
     {
@@ -59,6 +66,7 @@ void PluginEditor::timerCallback()
 {
     adlibButton.setToggleState(processorRef.isAdlibActive(), juce::dontSendNotification);
     rockstarButton.setToggleState(processorRef.isRockstarModeActive(), juce::dontSendNotification);
+    travisButton.setToggleState(processorRef.isTravisModeActive(), juce::dontSendNotification);
     repaint();
 }
 
@@ -80,10 +88,12 @@ void PluginEditor::resized()
     titleLabel.setBounds(area.removeFromTop(80));
     area.removeFromTop(10);
 
-    adlibButton.setBounds(area.removeFromTop(80).reduced(60, 0));
-    area.removeFromTop(10);
-    rockstarButton.setBounds(area.removeFromTop(60).reduced(80, 0));
-    area.removeFromTop(20);
+    adlibButton.setBounds(area.removeFromTop(70).reduced(60, 0));
+    area.removeFromTop(8);
+    rockstarButton.setBounds(area.removeFromTop(55).reduced(80, 0));
+    area.removeFromTop(8);
+    travisButton.setBounds(area.removeFromTop(55).reduced(80, 0));
+    area.removeFromTop(15);
 
     auto knobArea = area;
     int knobSize = 100;

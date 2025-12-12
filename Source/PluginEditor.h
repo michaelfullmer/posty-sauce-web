@@ -119,6 +119,7 @@ private:
 
     juce::TextButton adlibButton { "AD-LIB" };
     juce::TextButton rockstarButton { "ROCKSTAR MODE" };
+    juce::TextButton travisButton { "IT'S LIT" };
 
     juce::Slider autoTuneKnob;
     juce::Slider reverbKnob;

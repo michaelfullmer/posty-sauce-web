@@ -1,0 +1,51 @@
+C++TextButton travisButton { "IT'S LIT" };
+2. In PluginEditor.cpp constructor — add the button + insane styling
+C++// TRAVIS SCOTT "IT'S LIT" BUTTON
+addAndMakeVisible (travisButton);
+travisButton.setColour (TextButton::buttonColourId, Colours::transparentBlack);
+travisButton.setColour (TextButton::buttonOnColourId, Colour (0xffff00ff));  // purple-cyan flash
+travisButton.setColour (TextButton::textColourOffId, Colour (0xffaa00ff));
+travisButton.setColour (TextButton::textColourOnId, Colours::black);
+travisButton.setFont (Font ("Impact", 40.0f, Font::bold));
+travisButton.onClick = [this]
+{
+    // INSTANT TRAVIS SCOTT TRANSFORMATION
+    *processorRef.autoTuneAmt = 1.0f;
+    *processorRef.snapSpeed   = 0.97f;     // slightly drunk snap
+    *processorRef.formant     = -0.45f;    // higher pitched, nasal Travis voice
+    *processorRef.glideTime   = 220.0f;    // wavy glide
+    *processorRef.reverbMix   = 0.7f;      // huge hall reverb
+
+    // Triple ad-lib fire rate + pitch-shifted samples for 12 seconds
+    processorRef.travisModeActive = true;
+    processorRef.travisTimer.startTimer (12000);
+};
+3. In PluginProcessor.h — add Travis mode vars
+C++public:
+    std::atomic<bool> travisModeActive { false };
+    Timer travisTimer;
+    void timerCallback() override;
+4. In PluginProcessor.cpp — add timer callback + wild ad-lib behavior
+C++void PluginProcessor::timerCallback()
+{
+    rockstarModeActive = false;
+    travisModeActive = false;
+    stopTimer();
+}
+
+// Inside processBlock(), right after the Rockstar auto-fire code:
+if (travisModeActive)
+{
+    // Triple chance + random pitch shift on ad-libs
+    if (Random::getSystemRandom().nextFloat() < 0.15f)
+    {
+        triggerAdlib();
+        // Randomly pitch the ad-lib ±7 semitones for that wavy Travis feel
+        float randomPitch = Random::getSystemRandom().nextFloat() * 14.0f - 7.0f;
+        pitchShifter.setPitchSemiTones (randomPitch);  // temporary override
+    }
+}
+5. In resized() — place the button under Rockstar
+C++adlibButton.setBounds    (area.removeFromTop (160).reduced (40));
+rockstarButton.setBounds (area.removeFromTop (100).reduced (60));
+travisButton.setBounds   (area.removeFromTop (100).reduced (60));

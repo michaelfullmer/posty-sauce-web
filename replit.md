@@ -8,6 +8,7 @@ A JUCE audio plugin featuring a Post Malone-inspired vocal chain with:
 - **Glide**: Pitch transition time control
 - **AD-LIB**: One-shot effect trigger for vocal emphasis (glowing neon green button)
 - **ROCKSTAR MODE**: 8 seconds of chaos - maxes Auto-Tune, sets deep formant, increases glide & reverb, and fires random ad-libs (glowing red button)
+- **IT'S LIT (Travis Mode)**: 12 seconds of Travis Scott vibes - max Auto-Tune, high-pitched nasal formant, wavy glide, huge reverb, and triple ad-lib fire rate (glowing purple button)
 
 ## Project Structure
 ```

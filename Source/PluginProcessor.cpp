@@ -175,6 +175,16 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
             triggerAdlib();
     }
 
+    if (travisSamplesRemaining > 0)
+    {
+        travisSamplesRemaining -= buffer.getNumSamples();
+        if (travisSamplesRemaining <= 0)
+            travisModeActive.store(false);
+
+        if (random.nextFloat() < 0.15f)
+            triggerAdlib();
+    }
+
     if (adlibSamplesRemaining > 0)
     {
         int samplesToProcess = std::min(adlibSamplesRemaining, buffer.getNumSamples());
@@ -241,6 +251,17 @@ void PluginProcessor::activateRockstarMode()
 
     rockstarModeActive.store(true);
     rockstarSamplesRemaining = static_cast<int>(currentSampleRate * 8.0);
+}
+
+void PluginProcessor::activateTravisMode()
+{
+    *autoTuneAmt = 1.0f;
+    *formant = -5.5f;
+    *glideTime = 220.0f;
+    *reverbMix = 0.7f;
+
+    travisModeActive.store(true);
+    travisSamplesRemaining = static_cast<int>(currentSampleRate * 12.0);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
