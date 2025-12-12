@@ -1,6 +1,6 @@
 run = "nix run"
 entrypoint = "flake.nix"
-modules = ["nix"]
+modules = ["nix", "cpp-clang14"]
 
 [nix]
 channel = "stable-24_05"
