@@ -38,10 +38,15 @@ public:
     void triggerAdlib();
     bool isAdlibActive() const { return adlibActive.load(); }
 
+    void activateRockstarMode();
+    bool isRockstarModeActive() const { return rockstarModeActive.load(); }
+
     juce::AudioParameterFloat* autoTuneAmt = nullptr;
     juce::AudioParameterFloat* reverbMix = nullptr;
     juce::AudioParameterFloat* formant = nullptr;
     juce::AudioParameterFloat* glideTime = nullptr;
+
+    std::atomic<bool> rockstarModeActive { false };
 
 private:
     juce::dsp::Reverb reverb;
@@ -54,6 +59,9 @@ private:
     double currentSampleRate = 44100.0;
     float smoothedFormant = 0.0f;
     float smoothedAutoTune = 0.0f;
+
+    int rockstarSamplesRemaining = 0;
+    juce::Random random;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };

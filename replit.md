@@ -6,7 +6,8 @@ A JUCE audio plugin featuring a Post Malone-inspired vocal chain with:
 - **Reverb**: Room-style reverb with adjustable wet/dry mix
 - **Formant**: Formant shifting control
 - **Glide**: Pitch transition time control
-- **AD-LIB**: One-shot effect trigger for vocal emphasis (glowing neon button)
+- **AD-LIB**: One-shot effect trigger for vocal emphasis (glowing neon green button)
+- **ROCKSTAR MODE**: 8 seconds of chaos - maxes Auto-Tune, sets deep formant, increases glide & reverb, and fires random ad-libs (glowing red button)
 
 ## Project Structure
 ```

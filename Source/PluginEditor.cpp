@@ -3,7 +3,7 @@
 PluginEditor::PluginEditor(PluginProcessor& p)
     : AudioProcessorEditor(&p), processorRef(p)
 {
-    setSize(520, 720);
+    setSize(520, 800);
     setLookAndFeel(&postLookAndFeel);
 
     addAndMakeVisible(titleLabel);
@@ -17,6 +17,13 @@ PluginEditor::PluginEditor(PluginProcessor& p)
     adlibButton.setColour(juce::TextButton::textColourOffId, juce::Colour(0xff00ff88));
     adlibButton.setColour(juce::TextButton::textColourOnId, juce::Colours::black);
     adlibButton.onClick = [this] { processorRef.triggerAdlib(); };
+
+    addAndMakeVisible(rockstarButton);
+    rockstarButton.setColour(juce::TextButton::buttonColourId, juce::Colours::transparentBlack);
+    rockstarButton.setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xffff0055));
+    rockstarButton.setColour(juce::TextButton::textColourOffId, juce::Colour(0xffff5555));
+    rockstarButton.setColour(juce::TextButton::textColourOnId, juce::Colours::white);
+    rockstarButton.onClick = [this] { processorRef.activateRockstarMode(); };
 
     auto addKnob = [&](juce::Slider& s, juce::Label& l, const juce::String& text)
     {
@@ -51,6 +58,7 @@ PluginEditor::~PluginEditor()
 void PluginEditor::timerCallback()
 {
     adlibButton.setToggleState(processorRef.isAdlibActive(), juce::dontSendNotification);
+    rockstarButton.setToggleState(processorRef.isRockstarModeActive(), juce::dontSendNotification);
     repaint();
 }
 
@@ -72,8 +80,10 @@ void PluginEditor::resized()
     titleLabel.setBounds(area.removeFromTop(80));
     area.removeFromTop(10);
 
-    adlibButton.setBounds(area.removeFromTop(100).reduced(60, 0));
-    area.removeFromTop(30);
+    adlibButton.setBounds(area.removeFromTop(80).reduced(60, 0));
+    area.removeFromTop(10);
+    rockstarButton.setBounds(area.removeFromTop(60).reduced(80, 0));
+    area.removeFromTop(20);
 
     auto knobArea = area;
     int knobSize = 100;

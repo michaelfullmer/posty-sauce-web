@@ -61,26 +61,28 @@ public:
                               const juce::Colour&, bool isHighlighted, bool isDown) override
     {
         auto bounds = button.getLocalBounds().toFloat().reduced(1.0f);
+        auto onColour = button.findColour(juce::TextButton::buttonOnColourId);
+        auto textOffColour = button.findColour(juce::TextButton::textColourOffId);
 
         if (isDown || button.getToggleState())
         {
-            g.setColour(juce::Colour(0xff00ff00).withAlpha(0.15f));
+            g.setColour(onColour.withAlpha(0.15f));
             g.fillRoundedRectangle(bounds.expanded(6.0f), 14.0f);
-            g.setColour(juce::Colour(0xff00ff00).withAlpha(0.3f));
+            g.setColour(onColour.withAlpha(0.3f));
             g.fillRoundedRectangle(bounds.expanded(3.0f), 11.0f);
-            g.setColour(juce::Colour(0xff00ff00));
+            g.setColour(onColour);
             g.fillRoundedRectangle(bounds, 8.0f);
         }
         else
         {
             if (isHighlighted)
             {
-                g.setColour(juce::Colour(0xff00ff88).withAlpha(0.1f));
+                g.setColour(textOffColour.withAlpha(0.1f));
                 g.fillRoundedRectangle(bounds.expanded(2.0f), 10.0f);
             }
             g.setColour(juce::Colour(0xff1a1a1a));
             g.fillRoundedRectangle(bounds, 8.0f);
-            g.setColour(juce::Colour(0xff00ff88).withAlpha(0.6f));
+            g.setColour(textOffColour.withAlpha(0.6f));
             g.drawRoundedRectangle(bounds, 8.0f, 2.0f);
         }
     }
@@ -88,12 +90,12 @@ public:
     void drawButtonText(juce::Graphics& g, juce::TextButton& button,
                         bool, bool isDown) override
     {
-        g.setFont(juce::Font(36.0f, juce::Font::bold));
+        g.setFont(juce::Font(28.0f, juce::Font::bold));
 
         if (isDown || button.getToggleState())
-            g.setColour(juce::Colours::black);
+            g.setColour(button.findColour(juce::TextButton::textColourOnId));
         else
-            g.setColour(juce::Colour(0xff00ff88));
+            g.setColour(button.findColour(juce::TextButton::textColourOffId));
 
         g.drawText(button.getButtonText(), button.getLocalBounds(), juce::Justification::centred);
     }
@@ -116,6 +118,7 @@ private:
     PostMaloneLookAndFeel postLookAndFeel;
 
     juce::TextButton adlibButton { "AD-LIB" };
+    juce::TextButton rockstarButton { "ROCKSTAR MODE" };
 
     juce::Slider autoTuneKnob;
     juce::Slider reverbKnob;
