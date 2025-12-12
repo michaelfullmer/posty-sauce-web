@@ -117,6 +117,8 @@ private:
     PluginProcessor& processorRef;
     PostMaloneLookAndFeel postLookAndFeel;
 
+    juce::Image smokeskullImage;
+
     juce::TextButton adlibButton { "AD-LIB" };
     juce::TextButton rockstarButton { "ROCKSTAR MODE" };
     juce::TextButton travisButton { "IT'S LIT" };

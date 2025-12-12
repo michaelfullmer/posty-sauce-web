@@ -3,8 +3,10 @@
 PluginEditor::PluginEditor(PluginProcessor& p)
     : AudioProcessorEditor(&p), processorRef(p)
 {
-    setSize(520, 800);
+    setSize(520, 860);
     setLookAndFeel(&postLookAndFeel);
+
+    smokeskullImage = juce::ImageFileFormat::loadFrom(juce::File(juce::File::getCurrentWorkingDirectory().getChildFile("smokeskull.png")));
 
     addAndMakeVisible(titleLabel);
     titleLabel.setFont(juce::Font(52.0f, juce::Font::bold));
@@ -66,6 +68,7 @@ void PluginEditor::timerCallback()
 {
     adlibButton.setToggleState(processorRef.isAdlibActive(), juce::dontSendNotification);
     rockstarButton.setToggleState(processorRef.isRockstarModeActive(), juce::dontSendNotification);
+    travisButton.setToggleState(processorRef.isTravisModeActive(), juce::dontSendNotification);
     repaint();
 }
 
@@ -87,10 +90,12 @@ void PluginEditor::resized()
     titleLabel.setBounds(area.removeFromTop(80));
     area.removeFromTop(10);
 
-    adlibButton.setBounds(area.removeFromTop(80).reduced(60, 0));
-    area.removeFromTop(10);
-    rockstarButton.setBounds(area.removeFromTop(60).reduced(80, 0));
-    area.removeFromTop(20);
+    adlibButton.setBounds(area.removeFromTop(70).reduced(60, 0));
+    area.removeFromTop(8);
+    rockstarButton.setBounds(area.removeFromTop(55).reduced(80, 0));
+    area.removeFromTop(8);
+    travisButton.setBounds(area.removeFromTop(55).reduced(80, 0));
+    area.removeFromTop(15);
 
     auto knobArea = area;
     int knobSize = 100;

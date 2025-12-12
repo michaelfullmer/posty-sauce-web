@@ -40,6 +40,11 @@ cmake --build build -j4
 - **Standalone**: Desktop application at `build/PostMaloneVocalChain_artefacts/Debug/Standalone/`
 - **VST3**: Plugin bundle at `build/PostMaloneVocalChain_artefacts/Debug/VST3/`
 
+## Visual Effects
+- **Smoke Skull Background**: Animated breathing smoke skull that slowly pulses and drifts
+- **Neon Glow Buttons**: Custom LookAndFeel with layered glow rendering for buttons
+- **Dark Void Theme**: Black background with atmospheric smoke effects
+
 ## Technical Details
 - Framework: JUCE 7.0.12
 - C++ Standard: C++17

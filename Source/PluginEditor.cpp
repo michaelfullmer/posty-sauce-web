@@ -6,6 +6,8 @@ PluginEditor::PluginEditor(PluginProcessor& p)
     setSize(520, 860);
     setLookAndFeel(&postLookAndFeel);
 
+    smokeskullImage = juce::ImageFileFormat::loadFrom(juce::File(juce::File::getCurrentWorkingDirectory().getChildFile("smokeskull.png")));
+
     addAndMakeVisible(titleLabel);
     titleLabel.setFont(juce::Font(52.0f, juce::Font::bold));
     titleLabel.setColour(juce::Label::textColourId, juce::Colour(0xff00ff88));
@@ -72,13 +74,18 @@ void PluginEditor::timerCallback()
 
 void PluginEditor::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colour(0xff0a0a0a));
-    g.setGradientFill(juce::ColourGradient(juce::Colour(0xff001100), 0, 0,
-                                            juce::Colour(0xff000000), (float)getWidth(), (float)getHeight(), false));
-    g.fillRect(getLocalBounds());
+    g.fillAll(juce::Colours::black);
 
-    g.setColour(juce::Colour(0xff00ff88).withAlpha(0.1f));
-    g.drawRect(getLocalBounds().toFloat(), 2.0f);
+    float pulse = 0.5f + 0.5f * (0.5f + 0.5f * std::sin(juce::Time::getMillisecondCounterHiRes() * 0.001));
+    g.setOpacity(0.88f + 0.12f * pulse);
+
+    if (smokeskullImage.isValid())
+        g.drawImageTransformed(smokeskullImage,
+                               juce::AffineTransform::scale(getWidth() / (float)smokeskullImage.getWidth() * 1.1f,
+                                                            getHeight() / (float)smokeskullImage.getHeight() * 1.1f)
+                               .translated(getWidth() * 0.05f * std::sin(juce::Time::getMillisecondCounterHiRes() * 0.0008f), 0));
+
+    g.setOpacity(1.0f);
 }
 
 void PluginEditor::resized()
